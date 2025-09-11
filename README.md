@@ -31,8 +31,105 @@ Activate the plugin through the 'Plugins' menu in WordPress.
 
 That's it! You can now use the "Coming Soon" status on your posts and pages.
 
-## Developers  
-See PHP plugin code on how to customize your labels.
+## Developers
+
+### Plugin Overview
+The KISS Coming Soon Post Status plugin adds a custom "Coming Soon" post status to WordPress that allows posts to appear in archive listings while preventing direct access to the full content. Posts with this status display with modified "Read More" links that point to "#" and show customizable "Coming Soon" text instead of linking to the actual post.
+
+### Reading Coming Soon Status Values
+
+Other plugins and themes can easily check if a post has the "Coming Soon" status and access related values using the following methods:
+
+#### 1. Check if a Post Has Coming Soon Status
+
+**Basic Status Check:**
+```php
+// Check if a specific post has Coming Soon status
+$post_id = 123; // Replace with your post ID
+if ( get_post_status( $post_id ) === 'coming_soon' ) {
+    // Post has Coming Soon status
+    echo 'This post is coming soon!';
+}
+
+// Check current post in the loop
+if ( get_post_status( get_the_ID() ) === 'coming_soon' ) {
+    // Current post has Coming Soon status
+}
+```
+
+**Using Plugin Constants (Recommended):**
+```php
+// Check if the plugin is active and use its constants
+if ( class_exists( 'CSPS_Coming_Soon_Post_Status' ) ) {
+    $post_status = get_post_status( get_the_ID() );
+    if ( CSPS_Coming_Soon_Post_Status::POST_STATUS === $post_status ) {
+        // Post has Coming Soon status
+        $label = CSPS_Coming_Soon_Post_Status::LABEL; // Gets "Coming Soon"
+    }
+}
+```
+
+#### 2. Get the Custom Coming Soon Label
+
+```php
+// Get the custom label set by the user (falls back to default "Coming Soon")
+if ( class_exists( 'CSPS_Coming_Soon_Post_Status' ) ) {
+    $instance = CSPS_Coming_Soon_Post_Status::get_instance();
+    $custom_label = $instance->get_coming_soon_label();
+    echo $custom_label; // Outputs custom label or "Coming Soon"
+}
+```
+
+#### 3. Query Posts with Coming Soon Status
+
+```php
+// Get all posts with Coming Soon status
+$coming_soon_posts = get_posts( array(
+    'post_status' => 'coming_soon',
+    'numberposts' => -1,
+    'post_type'   => 'post' // or 'page', 'any', etc.
+) );
+
+// Using WP_Query
+$query = new WP_Query( array(
+    'post_status' => array( 'publish', 'coming_soon' ),
+    'posts_per_page' => 10
+) );
+```
+
+#### 4. Available Plugin Constants
+
+```php
+// Plugin version
+CSPS_Coming_Soon_Post_Status::VERSION
+
+// Post status identifier
+CSPS_Coming_Soon_Post_Status::POST_STATUS // 'coming_soon'
+
+// Default label
+CSPS_Coming_Soon_Post_Status::LABEL // 'Coming Soon'
+```
+
+#### 5. Integration Example for Custom Read More Links
+
+```php
+// Example: Custom theme integration
+function my_custom_read_more_link( $post_id ) {
+    if ( class_exists( 'CSPS_Coming_Soon_Post_Status' ) &&
+         CSPS_Coming_Soon_Post_Status::POST_STATUS === get_post_status( $post_id ) ) {
+
+        // Get the custom label
+        $instance = CSPS_Coming_Soon_Post_Status::get_instance();
+        $label = $instance->get_coming_soon_label();
+
+        // Return Coming Soon link
+        return '<a href="#" class="read-more coming-soon">' . esc_html( $label ) . '</a>';
+    }
+
+    // Return normal read more link
+    return '<a href="' . get_permalink( $post_id ) . '" class="read-more">Read More</a>';
+}
+```
 
 ## How to Use  
 Go to edit or create a new Post or Page.
