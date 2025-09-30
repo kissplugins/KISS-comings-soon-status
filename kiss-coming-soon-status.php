@@ -3,7 +3,7 @@
  * Plugin Name:       KISS Coming Soon Post Status
  * Plugin URI:        https://KISSPlugins.com
  * Description:       Adds a "Coming Soon" post status to show posts in archives but link to '#' instead of the full post.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Author:            KISS Plugins
  * Author URI:        https://KISSPlugins.com
  * License:           GPL-2.0+
@@ -85,6 +85,18 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+// Include the Plugin Update Checker
+require_once plugin_dir_path( __FILE__ ) . 'lib/plugin-update-checker/plugin-update-checker.php';
+use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+
+$update_checker = PucFactory::buildUpdateChecker(
+    'https://github.com/kissplugins/KISS-comings-soon-status',
+    __FILE__,
+    'csps-coming-soon-post-status'
+);
+// Optional: Set the branch that contains the stable release.
+$update_checker->setBranch( 'main' );
+
 /**
  * Begins execution of the plugin.
  *
@@ -120,7 +132,7 @@ final class CSPS_Coming_Soon_Post_Status {
 	 * @access public
 	 * @var string
 	 */
-	const VERSION = '1.1.0';
+	const VERSION = '1.1.2';
 
 	/**
 	 * The unique identifier for the custom post status.
