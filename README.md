@@ -151,6 +151,11 @@ The "Settings" link next to the plugin on the main Plugins listing page.
 
 ## Changelog  
 
+1.1.2 - 2025-09-30
+
+- **ADDED REMOTE UPDATE FEATURE**
+ - **IMPROVED**: Plugin can update in one click and show the latest update.
+
 1.1.1
 - Refactor: Replaced status dropdown modification with a dedicated "Set as Coming Soon" checkbox. 
 - Feature: Added checkbox to the "Publish" meta box in the full post editor. 
