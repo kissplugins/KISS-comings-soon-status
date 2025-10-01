@@ -417,7 +417,9 @@ final class CSPS_Coming_Soon_Post_Status {
 	 */
 	public function modify_post_link( $permalink, $post ) {
 		if ( is_object( $post ) && self::POST_STATUS === get_post_status( $post->ID ) ) {
-			return '#';
+			if ( ! is_user_logged_in() ) {
+				return '#';
+			}
 		}
 		return $permalink;
 	}
