@@ -3,7 +3,7 @@
  * Plugin Name:       KISS Coming Soon Post Status
  * Plugin URI:        https://KISSPlugins.com
  * Description:       Adds a "Coming Soon" post status to show posts in archives but link to '#' instead of the full post.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Author:            KISS Plugins
  * Author URI:        https://KISSPlugins.com
  * License:           GPL-2.0+
@@ -85,6 +85,18 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+// Include the Plugin Update Checker
+require_once plugin_dir_path( __FILE__ ) . 'lib/plugin-update-checker/plugin-update-checker.php';
+use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+
+$update_checker = PucFactory::buildUpdateChecker(
+    'https://github.com/kissplugins/KISS-comings-soon-status',
+    __FILE__,
+    'csps-coming-soon-post-status'
+);
+// Optional: Set the branch that contains the stable release.
+$update_checker->setBranch( 'main' );
+
 /**
  * Begins execution of the plugin.
  *
@@ -120,7 +132,7 @@ final class CSPS_Coming_Soon_Post_Status {
 	 * @access public
 	 * @var string
 	 */
-	const VERSION = '1.1.0';
+	const VERSION = '1.1.2';
 
 	/**
 	 * The unique identifier for the custom post status.
@@ -188,6 +200,8 @@ final class CSPS_Coming_Soon_Post_Status {
 		
 		// Register settings
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'wp_footer', array( $this, 'inject_js_change_read_more' ) );
+
 	}
 
 	/**
@@ -212,7 +226,7 @@ final class CSPS_Coming_Soon_Post_Status {
 			self::POST_STATUS,
 			array(
 				'label'                     => _x( self::LABEL, 'post', 'csps-coming-soon-post-status' ),
-				'public'                    => false, // Set to false to prevent direct access.
+				'public'                    => true, // Set to false to prevent direct access.
 				'internal'                  => true,
 				'show_in_admin_all_list'    => true,
 				'show_in_admin_status_list' => true,
@@ -403,7 +417,9 @@ final class CSPS_Coming_Soon_Post_Status {
 	 */
 	public function modify_post_link( $permalink, $post ) {
 		if ( is_object( $post ) && self::POST_STATUS === get_post_status( $post->ID ) ) {
-			return '#';
+			if ( ! is_user_logged_in() ) {
+				return '#';
+			}
 		}
 		return $permalink;
 	}
@@ -528,4 +544,41 @@ final class CSPS_Coming_Soon_Post_Status {
 		array_unshift( $links, $settings_link );
 		return $links;
 	}
+
+	/**
+	 * Inject JS in frontend footer to update "Read more" link text for Coming Soon posts.
+	 *
+	 * @since 1.1.2
+	 * @return void
+	 */
+	public function inject_js_change_read_more() {
+		if ( is_admin() ) {
+			return;
+		}
+		?>
+		<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const link_keywords = ['read', 'more', 'detail', 'learn']
+			document.querySelectorAll('a[href="#"]').forEach(function (link) {
+				if (link.closest('nav') || link.closest('footer')) return;
+				const linkText = link.textContent.trim().toLowerCase();
+
+			if (link_keywords.some(word => linkText.includes(word))) {
+				link.textContent = '<?php echo esc_js( $this->get_coming_soon_label() ); ?>';
+				link.classList.add('coming-soon');
+			}
+			});
+		});
+		</script>
+		<style>
+		a.coming-soon {
+			color: #000000 !important;
+			cursor: default;
+			text-decoration: none;
+			pointer-events: none;
+		}
+		</style>
+		<?php
+	}
+
 }
